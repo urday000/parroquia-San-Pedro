@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin() { return request.auth != null && exists(/databases/$(database)/documents/administradores/$(request.auth.uid)) && get(/databases/$(database)/documents/administradores/$(request.auth.uid)).data.activo == true; }
+  match /administradores/{uid} { allow get: if request.auth != null && request.auth.uid == uid; }
+  match /gestion/contenido { allow read, write: if admin(); }
+  match /publicacion/contenido { allow read: if true; allow write: if admin(); }
+ }
+}
