@@ -30,22 +30,17 @@
     .cards .card>a:last-child{margin-top:auto;font-weight:600;color:#92763c}
     address{font-style:normal}
     h2:focus{outline:none}
-    .cinta-marco{position:relative;overflow:hidden;padding:16px 0;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
-    .cinta{--escala:1;display:flex;width:max-content;animation:deslizar var(--duracion,60s) linear infinite}
-    .cinta-marco:hover .cinta,.cinta-marco.pausada .cinta{animation-play-state:paused}
-    .cinta-grupo{display:flex;align-items:center;gap:14px;padding-right:14px}
-    .foto-collage{flex:0 0 auto;margin:0;height:calc(var(--h,200px) * var(--escala));width:calc(var(--h,200px) * var(--r,1.3) * var(--escala));border-radius:10px;overflow:hidden;box-shadow:0 6px 18px #142d4026}
-    .foto-collage img{display:block;width:100%;height:100%;object-fit:cover}
-    .cinta-controles{display:flex;justify-content:center;padding-top:12px}
-    .carrusel-pausa{padding:6px 14px;font-size:14px;background:transparent;color:var(--navy);border:1px solid #142d4059}
-    .carrusel-pausa:hover{background:#ffffff99;filter:none}
-    @keyframes deslizar{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-    @media(max-width:760px){.cinta{--escala:.72}}
-    @media (prefers-reduced-motion:reduce){
-      .cinta{animation:none}
-      .cinta-marco{overflow-x:auto}
-      .cinta-grupo[aria-hidden]{display:none}
-    }
+    .collage{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:150px;grid-auto-flow:dense;gap:6px;margin-top:24px}
+    @media(min-width:761px){.collage{grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:10px}}
+    .foto-celda{padding:0;margin:0;border:0;border-radius:6px;overflow:hidden;background:#dfded8;color:inherit;cursor:zoom-in;box-shadow:none}
+    .foto-celda:hover{filter:none;background:#dfded8}
+    .foto-celda img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+    .foto-celda:hover img{transform:scale(1.04)}
+    .foto-celda.destacada{grid-column:span 2;grid-row:span 2}
+    .visor{border:0;padding:0;background:transparent;max-width:95vw;max-height:95vh;overflow:visible}
+    .visor::backdrop{background:#0d1f2def}
+    .visor img{display:block;max-width:92vw;max-height:88vh;object-fit:contain;border-radius:6px}
+    .visor-cerrar{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;padding:0;background:#142d40;color:white;font-size:26px;line-height:1;box-shadow:0 4px 12px #0006}
     main>section{animation:vista .3s ease}
     @keyframes vista{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion:reduce){main>section{animation:none}}
@@ -165,12 +160,7 @@
       <div class="wrap">
         <div class="eyebrow">Momentos compartidos</div>
         <h2 id="titulo-galeria" tabindex="-1">Galería de fotos</h2>
-      </div>
-      <div class="cinta-marco" id="cinta-marco">
-        <div class="cinta" id="cinta"></div>
-      </div>
-      <div class="wrap cinta-controles">
-        <button class="carrusel-pausa" type="button" id="cinta-pausa" aria-pressed="false">Pausar</button>
+        <div class="collage" id="collage"></div>
       </div>
     </section>
 
@@ -194,6 +184,11 @@
       <a href="admin/index.html">Administración</a>
     </div>
   </footer>
+
+  <dialog class="visor" id="visor" aria-label="Foto ampliada">
+    <button type="button" class="visor-cerrar" id="visor-cerrar" aria-label="Cerrar foto">&times;</button>
+    <img id="visor-img" alt="">
+  </dialog>
 
   <button class="btn back-top" id="volver-arriba" type="button" aria-label="Volver arriba" hidden>↑</button>
 
@@ -230,7 +225,7 @@
       // Vistas: cada sección se muestra sola, en la misma página
       function viewFromHash() {
         var id = location.hash.slice(1);
-        return ids.indexOf(id) > -1 ? id : 'inicio';
+        return document.querySelector('[data-view="' + id + '"]') ? id : 'inicio';
       }
 
       function showView(id, scroll) {
@@ -259,79 +254,55 @@
       });
       showView(viewFromHash(), false);
 
-      // Galería: cinta continua tipo collage, sin flechas
-      var fotos = [
-        { src: 'assets/templo.svg', alt: 'Fachada del templo parroquial' },
-        { src: 'assets/templo.svg', alt: 'Templo parroquial de Aplao' },
-        { src: 'assets/templo.svg', alt: 'Templo parroquial de Aplao' }
-      ];
-      var cintaMarco = document.getElementById('cinta-marco');
-      var cinta = document.getElementById('cinta');
-      var pausaBtn = document.getElementById('cinta-pausa');
-      var pausadaManual = false;
-      var reduceMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var RATIOS = [1.5, 1, 1.3, 0.8, 1.4];
-      var ALTURAS = [200, 160, 230, 180];
-      var MINIMO = 8; // fotos mínimas por vuelta, para que la cinta siempre llene la pantalla
+      // Galería: collage tipo álbum. Si no hay fotos, la sección no aparece.
+      var collage = document.getElementById('collage');
+      var visor = document.getElementById('visor');
+      var visorImg = document.getElementById('visor-img');
+      document.getElementById('visor-cerrar').addEventListener('click', function () { visor.close(); });
+      visor.addEventListener('click', function (e) { if (e.target === visor) visor.close(); });
 
-      function tarjetaFoto(f, i) {
-        var fig = document.createElement('figure');
-        fig.className = 'foto-collage';
-        fig.style.setProperty('--r', RATIOS[i % RATIOS.length]);
-        fig.style.setProperty('--h', ALTURAS[i % ALTURAS.length] + 'px');
-        var img = document.createElement('img');
-        img.src = f.src;
-        img.alt = f.alt || 'Foto de la parroquia';
-        img.loading = 'lazy';
-        fig.append(img);
-        return fig;
+      function abrirFoto(src, alt) {
+        visorImg.src = src;
+        visorImg.alt = alt || 'Foto de la parroquia';
+        visor.showModal();
       }
 
-      function construirCinta(lista) {
-        cinta.replaceChildren();
-        if (!lista.length) return;
-        var repeticiones = Math.max(1, Math.ceil(MINIMO / lista.length));
-        var vuelta = [];
-        for (var r = 0; r < repeticiones; r++) {
-          lista.forEach(function (f) { vuelta.push(f); });
-        }
-        cinta.style.setProperty('--duracion', Math.max(30, vuelta.length * 5) + 's');
-        // Dos grupos idénticos: al desplazarse la mitad, el bucle es continuo
-        [false, true].forEach(function (duplicado) {
-          var grupo = document.createElement('div');
-          grupo.className = 'cinta-grupo';
-          if (duplicado) grupo.setAttribute('aria-hidden', 'true');
-          vuelta.forEach(function (f, i) { grupo.append(tarjetaFoto(f, i)); });
-          cinta.append(grupo);
+      function quitarGaleria() {
+        document.querySelectorAll('a[href="#galeria"]').forEach(function (a) { a.remove(); });
+        var seccion = document.getElementById('galeria');
+        if (seccion) seccion.remove();
+        showView(viewFromHash(), false);
+      }
+
+      function construirCollage(lista) {
+        collage.replaceChildren();
+        lista.forEach(function (f, i) {
+          var celda = document.createElement('button');
+          celda.type = 'button';
+          celda.className = 'foto-celda' + (i % 5 === 0 ? ' destacada' : '');
+          celda.setAttribute('aria-label', 'Ver foto ' + (i + 1) + ' de ' + lista.length);
+          var img = document.createElement('img');
+          img.src = f.src;
+          img.alt = f.alt || 'Foto de la parroquia';
+          img.loading = 'lazy';
+          celda.append(img);
+          celda.addEventListener('click', function () { abrirFoto(f.src, f.alt); });
+          collage.append(celda);
         });
-        actualizarPausa();
       }
 
-      function actualizarPausa() {
-        cintaMarco.classList.toggle('pausada', pausadaManual);
-      }
-
-      pausaBtn.hidden = reduceMovimiento;
-      pausaBtn.addEventListener('click', function () {
-        pausadaManual = !pausadaManual;
-        pausaBtn.textContent = pausadaManual ? 'Reanudar' : 'Pausar';
-        pausaBtn.setAttribute('aria-pressed', String(pausadaManual));
-        actualizarPausa();
-      });
-
-      construirCinta(fotos);
-
-      // Fotos del álbum en ImageKit. Si no hay conexión, se quedan las de respaldo.
       fetch('/api/album')
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           if (d && d.imagenes && d.imagenes.length) {
-            construirCinta(d.imagenes.map(function (i) {
+            construirCollage(d.imagenes.map(function (i) {
               return { src: i.url, alt: i.nombre };
             }));
+          } else {
+            quitarGaleria();
           }
         })
-        .catch(function () {});
+        .catch(quitarGaleria);
 
       // Volver arriba
       function updateBackTop() {
