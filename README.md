@@ -9,3 +9,14 @@ No se ha realizado conexión real ni despliegue desde este entorno.
 
 ## Actualización V1.2
 Antes de reemplazar archivos exporta un respaldo JSON desde el administrador y conserva una copia de la carpeta anterior. Abre la nueva carpeta en Live Server. No cambies Firebase ni sus reglas: los documentos y UID existentes se conservan. En Nuestra comunidad pega la URL directa pública de la foto, verifica la vista previa y guarda. Portada e institución permite cambiar logo y portada; Noticias permite añadir imagen. Los respaldos V1.1 siguen siendo compatibles. No se incluye subida directa a Storage porque el bucket es compartido con otras aplicaciones; usa URLs HTTPS de imágenes ya alojadas. No se ha probado conexión real.
+
+## Actualización V1.3
+Solo cambia index.html. Reemplaza el archivo y conserva el resto de la carpeta (css/style.css, js/, admin/, firestore.rules y firebase.json sin cambios). No hay cambios en Firebase ni en las reglas. La navegación muestra cada sección por separado en la misma página, con menú móvil y botón para volver arriba. Antes de publicar, prueba en Live Server desde escritorio y teléfono.
+
+## Actualización V1.4: álbum con ImageKit
+Las fotos del álbum se guardan en ImageKit (carpeta parroquia/album). Firestore no almacena imágenes. Requiere desplegar el proyecto en Vercel con la carpeta api/ y lib/.
+1. En ImageKit, Developer options, copia la clave privada. Solo la puede ver el titular de la cuenta.
+2. En Vercel, Settings, Environment Variables: crea IMAGEKIT_PRIVATE_KEY con esa clave y vuelve a desplegar. Nunca la pongas en el código ni en el repositorio.
+3. Las funciones comprueban en Firestore que quien llama está en administradores con activo true. Las reglas no cambian.
+4. La galería y el panel usan /api/album, por lo que solo funcionan en la dirección de Vercel. Con Live Server se muestran las fotos de respaldo.
+5. Si el sitio cambia de dominio, las funciones siguen funcionando desde el mismo proyecto de Vercel.
