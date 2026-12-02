@@ -30,27 +30,21 @@
     .cards .card>a:last-child{margin-top:auto;font-weight:600;color:#92763c}
     address{font-style:normal}
     h2:focus{outline:none}
-    .carrusel{position:relative;max-width:900px;margin:24px auto 0;border-radius:6px;overflow:hidden;background:var(--navy);box-shadow:0 10px 30px #142d4026}
-    .carrusel-slides{position:relative;aspect-ratio:16/9}
-    .slide{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}
-    .slide.activa{opacity:1;visibility:visible}
-    .slide img{display:block;width:100%;height:100%;object-fit:cover}
-    .slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 22px 16px;background:linear-gradient(transparent,#0d1f2def);color:white;font:500 18px Georgia,serif}
-    .carrusel-btn{position:absolute;top:calc(50% - 22px);z-index:2;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#142d40cc;color:white;font-size:30px;line-height:1}
-    .carrusel-btn:hover{background:var(--navy);filter:none}
-    .carrusel-btn.prev{left:12px}
-    .carrusel-btn.next{right:12px}
-    .carrusel-controles{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px;background:var(--cream)}
+    .cinta-marco{position:relative;overflow:hidden;padding:16px 0;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+    .cinta{--escala:1;display:flex;width:max-content;animation:deslizar var(--duracion,60s) linear infinite}
+    .cinta-marco:hover .cinta,.cinta-marco.pausada .cinta{animation-play-state:paused}
+    .cinta-grupo{display:flex;align-items:center;gap:14px;padding-right:14px}
+    .foto-collage{flex:0 0 auto;margin:0;height:calc(var(--h,200px) * var(--escala));width:calc(var(--h,200px) * var(--r,1.3) * var(--escala));border-radius:10px;overflow:hidden;box-shadow:0 6px 18px #142d4026}
+    .foto-collage img{display:block;width:100%;height:100%;object-fit:cover}
+    .cinta-controles{display:flex;justify-content:center;padding-top:12px}
     .carrusel-pausa{padding:6px 14px;font-size:14px;background:transparent;color:var(--navy);border:1px solid #142d4059}
     .carrusel-pausa:hover{background:#ffffff99;filter:none}
-    .carrusel-puntos{display:flex;gap:8px}
-    .carrusel-puntos button{width:12px;height:12px;border-radius:50%;padding:0;background:#142d4066}
-    .carrusel-puntos button:hover{filter:none;background:#142d40aa}
-    .carrusel-puntos button[aria-current="true"]{background:var(--gold)}
-    @media(max-width:760px){
-      .carrusel-slides{aspect-ratio:4/3}
-      .slide figcaption{font-size:16px;padding:28px 16px 12px}
-      .carrusel-btn{width:38px;height:38px;font-size:26px;top:calc(50% - 19px)}
+    @keyframes deslizar{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    @media(max-width:760px){.cinta{--escala:.72}}
+    @media (prefers-reduced-motion:reduce){
+      .cinta{animation:none}
+      .cinta-marco{overflow-x:auto}
+      .cinta-grupo[aria-hidden]{display:none}
     }
     main>section{animation:vista .3s ease}
     @keyframes vista{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -171,16 +165,12 @@
       <div class="wrap">
         <div class="eyebrow">Momentos compartidos</div>
         <h2 id="titulo-galeria" tabindex="-1">Galería de fotos</h2>
-        <!-- Para cambiar las fotos, edita el arreglo "fotos" en el script de esta página (src, alt y texto). -->
-        <div class="carrusel" id="carrusel" role="region" aria-roledescription="carrusel" aria-label="Galería de fotos">
-          <div class="carrusel-slides" id="carrusel-slides"></div>
-          <button class="carrusel-btn prev" type="button" id="carrusel-prev" aria-label="Foto anterior">&#8249;</button>
-          <button class="carrusel-btn next" type="button" id="carrusel-next" aria-label="Foto siguiente">&#8250;</button>
-          <div class="carrusel-controles">
-            <button class="carrusel-pausa" type="button" id="carrusel-pausa" aria-pressed="false">Pausar</button>
-            <div class="carrusel-puntos" id="carrusel-puntos"></div>
-          </div>
-        </div>
+      </div>
+      <div class="cinta-marco" id="cinta-marco">
+        <div class="cinta" id="cinta"></div>
+      </div>
+      <div class="wrap cinta-controles">
+        <button class="carrusel-pausa" type="button" id="cinta-pausa" aria-pressed="false">Pausar</button>
       </div>
     </section>
 
@@ -269,121 +259,75 @@
       });
       showView(viewFromHash(), false);
 
-      // Galería: carrusel con pausa, teclado, deslizamiento y puntos
+      // Galería: cinta continua tipo collage, sin flechas
       var fotos = [
-        { src: 'assets/templo.svg', alt: 'Fachada del templo parroquial', texto: 'Nuestro templo parroquial' },
-        { src: 'assets/templo.svg', alt: 'Templo parroquial de Aplao', texto: 'Celebraciones en comunidad' },
-        { src: 'assets/templo.svg', alt: 'Templo parroquial de Aplao', texto: 'Vida parroquial' }
+        { src: 'assets/templo.svg', alt: 'Fachada del templo parroquial' },
+        { src: 'assets/templo.svg', alt: 'Templo parroquial de Aplao' },
+        { src: 'assets/templo.svg', alt: 'Templo parroquial de Aplao' }
       ];
-      var carrusel = document.getElementById('carrusel');
-      var slidesBox = document.getElementById('carrusel-slides');
-      var puntosBox = document.getElementById('carrusel-puntos');
-      var pausaBtn = document.getElementById('carrusel-pausa');
-      var galeria = document.getElementById('galeria');
-      var actual = 0, timer = null, pausado = false;
+      var cintaMarco = document.getElementById('cinta-marco');
+      var cinta = document.getElementById('cinta');
+      var pausaBtn = document.getElementById('cinta-pausa');
+      var pausadaManual = false;
       var reduceMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var RATIOS = [1.5, 1, 1.3, 0.8, 1.4];
+      var ALTURAS = [200, 160, 230, 180];
+      var MINIMO = 8; // fotos mínimas por vuelta, para que la cinta siempre llene la pantalla
 
-      function construirFotos(lista) {
-        slidesBox.replaceChildren();
-        puntosBox.replaceChildren();
-        lista.forEach(function (f, i) {
-          var fig = document.createElement('figure');
-          fig.className = 'slide';
-          fig.setAttribute('role', 'group');
-          fig.setAttribute('aria-roledescription', 'diapositiva');
-          fig.setAttribute('aria-label', (i + 1) + ' de ' + lista.length);
-          var img = document.createElement('img');
-          img.src = f.src;
-          img.alt = f.alt || 'Foto de la parroquia';
-          img.loading = 'lazy';
-          fig.append(img);
-          if (f.texto) {
-            var cap = document.createElement('figcaption');
-            cap.textContent = f.texto;
-            fig.append(cap);
-          }
-          slidesBox.append(fig);
+      function tarjetaFoto(f, i) {
+        var fig = document.createElement('figure');
+        fig.className = 'foto-collage';
+        fig.style.setProperty('--r', RATIOS[i % RATIOS.length]);
+        fig.style.setProperty('--h', ALTURAS[i % ALTURAS.length] + 'px');
+        var img = document.createElement('img');
+        img.src = f.src;
+        img.alt = f.alt || 'Foto de la parroquia';
+        img.loading = 'lazy';
+        fig.append(img);
+        return fig;
+      }
 
-          var punto = document.createElement('button');
-          punto.type = 'button';
-          punto.setAttribute('aria-label', 'Ir a la foto ' + (i + 1));
-          punto.addEventListener('click', function () { irA(i); });
-          puntosBox.append(punto);
+      function construirCinta(lista) {
+        cinta.replaceChildren();
+        if (!lista.length) return;
+        var repeticiones = Math.max(1, Math.ceil(MINIMO / lista.length));
+        var vuelta = [];
+        for (var r = 0; r < repeticiones; r++) {
+          lista.forEach(function (f) { vuelta.push(f); });
+        }
+        cinta.style.setProperty('--duracion', Math.max(30, vuelta.length * 5) + 's');
+        // Dos grupos idénticos: al desplazarse la mitad, el bucle es continuo
+        [false, true].forEach(function (duplicado) {
+          var grupo = document.createElement('div');
+          grupo.className = 'cinta-grupo';
+          if (duplicado) grupo.setAttribute('aria-hidden', 'true');
+          vuelta.forEach(function (f, i) { grupo.append(tarjetaFoto(f, i)); });
+          cinta.append(grupo);
         });
-        actual = 0;
-        irA(0);
+        actualizarPausa();
       }
 
-      function irA(i) {
-        var slides = slidesBox.children;
-        var puntos = puntosBox.children;
-        if (!slides.length) return;
-        actual = (i + slides.length) % slides.length;
-        Array.prototype.forEach.call(slides, function (s, k) {
-          s.classList.toggle('activa', k === actual);
-          s.setAttribute('aria-hidden', String(k !== actual));
-        });
-        Array.prototype.forEach.call(puntos, function (p, k) {
-          p.setAttribute('aria-current', k === actual ? 'true' : 'false');
-        });
+      function actualizarPausa() {
+        cintaMarco.classList.toggle('pausada', pausadaManual);
       }
 
-      function siguiente() { irA(actual + 1); }
-      function anterior() { irA(actual - 1); }
-
-      function iniciar() {
-        if (reduceMovimiento || pausado || timer) return;
-        timer = setInterval(function () {
-          if (!galeria.hidden && !document.hidden) siguiente();
-        }, 5000);
-      }
-      function detener() {
-        clearInterval(timer);
-        timer = null;
-      }
-      function setPausa(p) {
-        pausado = p;
-        pausaBtn.textContent = p ? 'Reanudar' : 'Pausar';
-        pausaBtn.setAttribute('aria-pressed', String(p));
-        if (p) detener(); else iniciar();
-      }
-
-      document.getElementById('carrusel-next').addEventListener('click', siguiente);
-      document.getElementById('carrusel-prev').addEventListener('click', anterior);
-      pausaBtn.addEventListener('click', function () { setPausa(!pausado); });
-
-      // Pausa mientras el cursor o el foco están sobre el carrusel
-      carrusel.addEventListener('mouseenter', detener);
-      carrusel.addEventListener('mouseleave', function () { if (!pausado) iniciar(); });
-      carrusel.addEventListener('focusin', detener);
-      carrusel.addEventListener('focusout', function () { if (!pausado) iniciar(); });
-
-      // Flechas del teclado cuando el carrusel tiene el foco
-      carrusel.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') { siguiente(); }
-        if (e.key === 'ArrowLeft') { anterior(); }
+      pausaBtn.hidden = reduceMovimiento;
+      pausaBtn.addEventListener('click', function () {
+        pausadaManual = !pausadaManual;
+        pausaBtn.textContent = pausadaManual ? 'Reanudar' : 'Pausar';
+        pausaBtn.setAttribute('aria-pressed', String(pausadaManual));
+        actualizarPausa();
       });
 
-      // Deslizar con el dedo en el teléfono
-      var inicioX = null;
-      carrusel.addEventListener('touchstart', function (e) { inicioX = e.touches[0].clientX; }, { passive: true });
-      carrusel.addEventListener('touchend', function (e) {
-        if (inicioX === null) return;
-        var dx = e.changedTouches[0].clientX - inicioX;
-        if (Math.abs(dx) > 40) { dx < 0 ? siguiente() : anterior(); }
-        inicioX = null;
-      });
-
-      construirFotos(fotos);
-      iniciar();
+      construirCinta(fotos);
 
       // Fotos del álbum en ImageKit. Si no hay conexión, se quedan las de respaldo.
       fetch('/api/album')
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           if (d && d.imagenes && d.imagenes.length) {
-            construirFotos(d.imagenes.map(function (i) {
-              return { src: i.url, alt: i.nombre, texto: '' };
+            construirCinta(d.imagenes.map(function (i) {
+              return { src: i.url, alt: i.nombre };
             }));
           }
         })
