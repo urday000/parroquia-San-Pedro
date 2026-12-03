@@ -193,6 +193,7 @@
   <button class="btn back-top" id="volver-arriba" type="button" aria-label="Volver arriba" hidden>↑</button>
 
   <script type="module" src="js/public.js"></script>
+  <script type="module" src="js/galeria.js"></script>
   <script>
     (function () {
       var toggle = document.querySelector('.menu-toggle');
@@ -253,56 +254,6 @@
         setMenu(false);
       });
       showView(viewFromHash(), false);
-
-      // Galería: collage tipo álbum. Si no hay fotos, la sección no aparece.
-      var collage = document.getElementById('collage');
-      var visor = document.getElementById('visor');
-      var visorImg = document.getElementById('visor-img');
-      document.getElementById('visor-cerrar').addEventListener('click', function () { visor.close(); });
-      visor.addEventListener('click', function (e) { if (e.target === visor) visor.close(); });
-
-      function abrirFoto(src, alt) {
-        visorImg.src = src;
-        visorImg.alt = alt || 'Foto de la parroquia';
-        visor.showModal();
-      }
-
-      function quitarGaleria() {
-        document.querySelectorAll('a[href="#galeria"]').forEach(function (a) { a.remove(); });
-        var seccion = document.getElementById('galeria');
-        if (seccion) seccion.remove();
-        showView(viewFromHash(), false);
-      }
-
-      function construirCollage(lista) {
-        collage.replaceChildren();
-        lista.forEach(function (f, i) {
-          var celda = document.createElement('button');
-          celda.type = 'button';
-          celda.className = 'foto-celda' + (i % 5 === 0 ? ' destacada' : '');
-          celda.setAttribute('aria-label', 'Ver foto ' + (i + 1) + ' de ' + lista.length);
-          var img = document.createElement('img');
-          img.src = f.src;
-          img.alt = f.alt || 'Foto de la parroquia';
-          img.loading = 'lazy';
-          celda.append(img);
-          celda.addEventListener('click', function () { abrirFoto(f.src, f.alt); });
-          collage.append(celda);
-        });
-      }
-
-      fetch('/api/album')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (d && d.imagenes && d.imagenes.length) {
-            construirCollage(d.imagenes.map(function (i) {
-              return { src: i.url, alt: i.nombre };
-            }));
-          } else {
-            quitarGaleria();
-          }
-        })
-        .catch(quitarGaleria);
 
       // Volver arriba
       function updateBackTop() {

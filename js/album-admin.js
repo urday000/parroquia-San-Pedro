@@ -1,36 +1,36 @@
-import { auth } from './firebase-config.js';
+import { auth, db } from './firebase-config.js';
+import {
+  collection, addDoc, deleteDoc, doc, getDocs, orderBy, query, serverTimestamp,
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const $ = (s) => document.querySelector(s);
+const album = collection(db, 'album');
 
 function estado(texto) {
   $('#album-status').textContent = texto;
 }
 
-async function llamar(ruta, opciones = {}) {
-  const usuario = auth.currentUser;
-  if (!usuario) throw new Error('Inicia sesión de nuevo.');
-  const token = await usuario.getIdToken();
-  const r = await fetch(ruta, {
-    ...opciones,
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-  });
-  const datos = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(datos.error || 'Error ' + r.status);
-  return datos;
+function urlHttps(texto) {
+  try {
+    const u = new URL(texto);
+    return u.protocol === 'https:' ? u.href : null;
+  } catch {
+    return null;
+  }
 }
 
-function tarjeta(foto) {
+function tarjeta(id, foto) {
   const card = document.createElement('article');
   card.className = 'card';
 
   const img = document.createElement('img');
   img.src = foto.url;
-  img.alt = foto.nombre;
+  img.alt = foto.nombre || 'Foto del álbum';
   img.className = 'news-image';
 
   const nombre = document.createElement('p');
   nombre.className = 'muted';
-  nombre.textContent = foto.nombre;
+  nombre.textContent = foto.nombre || 'Sin nombre';
 
   const borrar = document.createElement('button');
   borrar.type = 'button';
@@ -39,7 +39,7 @@ function tarjeta(foto) {
   borrar.addEventListener('click', async () => {
     if (!confirm('¿Eliminar esta foto del álbum?')) return;
     try {
-      await llamar('/api/eliminar-imagen?id=' + encodeURIComponent(foto.id), { method: 'DELETE' });
+      await deleteDoc(doc(db, 'album', id));
       estado('Foto eliminada.');
       await cargar();
     } catch (e) {
@@ -55,17 +55,15 @@ async function cargar() {
   const lista = $('#album-list');
   lista.replaceChildren();
   try {
-    const r = await fetch('/api/album');
-    const datos = await r.json();
-    if (!r.ok) throw new Error(datos.error || 'Error ' + r.status);
-    if (!datos.imagenes.length) {
+    const snap = await getDocs(query(album, orderBy('creado', 'desc')));
+    if (snap.empty) {
       const vacio = document.createElement('p');
       vacio.className = 'muted';
       vacio.textContent = 'Todavía no hay fotos en el álbum.';
       lista.append(vacio);
       return;
     }
-    datos.imagenes.forEach((f) => lista.append(tarjeta(f)));
+    snap.forEach((d) => lista.append(tarjeta(d.id, d.data())));
   } catch (e) {
     estado('No se pudo cargar el álbum: ' + e.message);
   }
@@ -73,16 +71,20 @@ async function cargar() {
 
 $('#album-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const url = $('#album-url').value.trim();
-  const nombre = $('#album-nombre').value.trim();
-  estado('Subiendo a ImageKit…');
+  const url = urlHttps($('#album-url').value.trim());
+  const nombre = $('#album-nombre').value.trim().slice(0, 100);
+  if (!url) {
+    estado('Usa una dirección https completa, por ejemplo https://...');
+    return;
+  }
+  estado('Guardando…');
   try {
-    await llamar('/api/subir-imagen', { method: 'POST', body: JSON.stringify({ url, nombre }) });
+    await addDoc(album, { url, nombre, creado: serverTimestamp() });
     e.target.reset();
-    estado('Foto subida a ImageKit.');
+    estado('Foto guardada.');
     await cargar();
   } catch (err) {
-    estado('No se pudo subir: ' + err.message);
+    estado('No se pudo guardar: ' + err.message);
   }
 });
 

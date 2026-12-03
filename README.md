@@ -20,3 +20,13 @@ Las fotos del álbum se guardan en ImageKit (carpeta parroquia/album). Firestore
 3. Las funciones comprueban en Firestore que quien llama está en administradores con activo true. Las reglas no cambian.
 4. La galería y el panel usan /api/album, por lo que solo funcionan en la dirección de Vercel. Con Live Server se muestran las fotos de respaldo.
 5. Si el sitio cambia de dominio, las funciones siguen funcionando desde el mismo proyecto de Vercel.
+
+## Actualización V1.5: álbum con URL en Firebase
+Las fotos del álbum ya no usan ImageKit ni Vercel. El panel guarda la dirección (URL) de cada foto en la colección album de Firestore, base parroquiasanpedro.
+1. Sustituye las carpetas y archivos por los de V1.5. Borra las carpetas api/ y lib/ si existían.
+2. Publica firestore.rules en la base parroquiasanpedro. Esta versión sí cambia las reglas, porque añade la colección album: lectura pública y escritura solo para administradores con URL https.
+   Desde la consola: Firestore > base parroquiasanpedro > Reglas > pegar el contenido > Publicar.
+   Desde CLI en esta carpeta: firebase deploy --only firestore:parroquiasanpedro --project yapacastilla-937d2
+3. Abre el panel, entra a Álbum de fotos, pega la URL https de una imagen y pulsa Guardar foto.
+4. Las imágenes deben estar alojadas en un sitio público (por ejemplo ImageKit, Google Drive con enlace directo, o cualquier hosting). Firebase solo guarda el enlace.
+5. Sin fotos en el álbum, la galería y su enlace no aparecen en la página pública.

@@ -5,5 +5,18 @@ service cloud.firestore {
   match /administradores/{uid} { allow get: if request.auth != null && request.auth.uid == uid; }
   match /gestion/contenido { allow read, write: if admin(); }
   match /publicacion/contenido { allow read: if true; allow write: if admin(); }
+  match /album/{foto} {
+    allow read: if true;
+    allow create: if admin()
+      && request.resource.data.keys().hasOnly(['url', 'nombre', 'creado'])
+      && request.resource.data.url is string
+      && request.resource.data.url.matches('^https://.+')
+      && request.resource.data.url.size() <= 2000
+      && request.resource.data.nombre is string
+      && request.resource.data.nombre.size() <= 100
+      && request.resource.data.creado == request.time;
+    allow update: if false;
+    allow delete: if admin();
+  }
  }
 }
