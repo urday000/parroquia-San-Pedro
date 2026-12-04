@@ -1,8 +1,8 @@
 # Parroquia V1.2
-Proyecto yapacastilla-937d2, base parroquiasanpedro. No desplegar reglas en (default).
+Proyecto registro-personas-1efc5, base parroquiasanpedro. No desplegar reglas en (default).
 1. Activar correo/contraseña en Authentication y crear o reutilizar una cuenta autorizada. Authentication es compartido por el proyecto.
 2. Copiar UID de esa cuenta. En Firestore parroquiasanpedro crear administradores/{UID} con activo booleano true.
-3. Publicar firestore.rules exclusivamente en parroquiasanpedro. Alternativa CLI desde esta carpeta: firebase deploy --only firestore:parroquiasanpedro --project yapacastilla-937d2
+3. Publicar firestore.rules exclusivamente en parroquiasanpedro. Alternativa CLI desde esta carpeta: firebase deploy --only firestore:parroquiasanpedro --project registro-personas-1efc5
 4. Abrir con Live Server y acceder a admin/index.html. Guardar cambios crea gestion/contenido y publicacion/contenido en una transacción. Los borradores quedan privados. Exportar respaldo de V1 si se desea migrar mediante importar JSON.
 5. Probar desde otro navegador. No almacenar datos sensibles. Los documentos agregados tienen límite de 1 MiB; migrar a colecciones individuales antes de ampliar módulos. El SDK marca getFirestore con nombre como preview; revisar antes de producción.
 No se ha realizado conexión real ni despliegue desde este entorno.
@@ -26,7 +26,15 @@ Las fotos del álbum ya no usan ImageKit ni Vercel. El panel guarda la direcció
 1. Sustituye las carpetas y archivos por los de V1.5. Borra las carpetas api/ y lib/ si existían.
 2. Publica firestore.rules en la base parroquiasanpedro. Esta versión sí cambia las reglas, porque añade la colección album: lectura pública y escritura solo para administradores con URL https.
    Desde la consola: Firestore > base parroquiasanpedro > Reglas > pegar el contenido > Publicar.
-   Desde CLI en esta carpeta: firebase deploy --only firestore:parroquiasanpedro --project yapacastilla-937d2
+   Desde CLI en esta carpeta: firebase deploy --only firestore:parroquiasanpedro --project registro-personas-1efc5
 3. Abre el panel, entra a Álbum de fotos, pega la URL https de una imagen y pulsa Guardar foto.
 4. Las imágenes deben estar alojadas en un sitio público (por ejemplo ImageKit, Google Drive con enlace directo, o cualquier hosting). Firebase solo guarda el enlace.
 5. Sin fotos en el álbum, la galería y su enlace no aparecen en la página pública.
+
+## Actualización V1.6: nuevo proyecto de Firebase
+La conexión ahora apunta a registro-personas-1efc5 (archivo js/firebase-config.js). Antes de usar el panel:
+1. En ese proyecto, crea la base de datos Firestore llamada parroquiasanpedro (no la default).
+2. Activa Authentication con correo y contraseña y crea el usuario administrador.
+3. En la base parroquiasanpedro, crea el documento administradores/{UID del administrador} con el campo activo en true.
+4. Publica firestore.rules en esa base de datos.
+5. Los datos de yapacastilla-937d2 no se copian solos. Si quieres recuperar contenido, restáuralo con el respaldo JSON desde el panel.
