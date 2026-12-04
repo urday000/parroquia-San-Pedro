@@ -38,3 +38,9 @@ La conexión ahora apunta a registro-personas-1efc5 (archivo js/firebase-config.
 3. En la base parroquiasanpedro, crea el documento administradores/{UID del administrador} con el campo activo en true.
 4. Publica firestore.rules en esa base de datos.
 5. Los datos de yapacastilla-937d2 no se copian solos. Si quieres recuperar contenido, restáuralo con el respaldo JSON desde el panel.
+
+## Actualización V1.7: acceso con Google
+El panel admite inicio de sesión con correo y contraseña, y con cuenta de Google.
+1. En la consola de Firebase, proyecto registro-personas-1efc5, ve a Authentication > Método de acceso y activa Google. Elige un correo de soporte y guarda.
+2. En Authentication > Configuración > Dominios autorizados, agrega el dominio donde se publica la página (por ejemplo tu-sitio.vercel.app). localhost ya viene autorizado para pruebas.
+3. La primera vez que entres con Google, el panel mostrará "Usuario sin autorización parroquial". Eso es normal: copia el UID de esa cuenta en Authentication > Usuarios y crea administradores/{UID} con activo en true, como en los pasos anteriores.
