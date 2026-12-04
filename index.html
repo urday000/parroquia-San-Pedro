@@ -29,6 +29,11 @@
     .cards .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #142d4018}
     .cards .card>a:last-child{margin-top:auto;font-weight:600;color:#92763c}
     address{font-style:normal}
+    .lectura-fecha{text-transform:capitalize;color:#92763c;font-weight:600;margin:6px 0 24px}
+    .lectura-bloque{background:#fff;border-radius:8px;padding:22px 24px;margin-bottom:18px;box-shadow:0 6px 18px #142d4014}
+    .lectura-bloque h3{font-size:20px;margin:0 0 10px;color:var(--navy)}
+    .lectura-texto{white-space:pre-line;line-height:1.7;margin:0}
+    .lectura-contenido a{display:inline-block;margin-top:10px;color:#92763c;font-weight:600}
     h2:focus{outline:none}
     .collage{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:150px;grid-auto-flow:dense;gap:6px;margin-top:24px}
     @media(min-width:761px){.collage{grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:10px}}
@@ -77,6 +82,7 @@
         <a href="#inicio">Inicio</a>
         <a href="#nosotros">Nosotros</a>
         <a href="#misas">Misas</a>
+        <a href="#lectura">Lecturas</a>
         <a href="#servicios">Servicios</a>
         <a href="#noticias">Noticias</a>
         <a href="#galeria">Galería</a>
@@ -156,6 +162,17 @@
       </div>
     </section>
 
+    <section class="section" id="lectura" data-view="lectura" aria-labelledby="titulo-lectura">
+      <div class="wrap">
+        <div class="eyebrow">Palabra de Dios</div>
+        <h2 id="titulo-lectura" tabindex="-1">Lectura del día</h2>
+        <p id="lectura-fecha" class="lectura-fecha"></p>
+        <div id="lectura-contenido" class="lectura-contenido">
+          <p>Cargando las lecturas de hoy…</p>
+        </div>
+      </div>
+    </section>
+
     <section class="section cream" id="galeria" data-view="galeria" aria-labelledby="titulo-galeria">
       <div class="wrap">
         <div class="eyebrow">Momentos compartidos</div>
@@ -194,6 +211,7 @@
 
   <script type="module" src="js/public.js"></script>
   <script type="module" src="js/galeria.js"></script>
+  <script type="module" src="js/lectura.js"></script>
   <script>
     (function () {
       var toggle = document.querySelector('.menu-toggle');
