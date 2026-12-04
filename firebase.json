@@ -1,1 +1,1 @@
-{"firestore":[{"database":"parroquiasanpedro","rules":"firestore.rules"}]}
+{"firestore":{"rules":"firestore.rules"}}
